@@ -1,0 +1,47 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>UnexpectedGuests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Lib.Harmony" Version="3.0.0-rc.11" />
+    <PackageReference Include="UnityEngine.Modules" Version="2022.3.62" IncludeAssets="compile" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp">
+      <HintPath>..\libs\Assembly-CSharp.dll</HintPath>
+    </Reference>
+    <Reference Include="grglib">
+      <HintPath>..\libs\gildedrunegames.grglib.dll</HintPath>
+    </Reference>
+    <Reference Include="DMF-Common-Library">
+      <HintPath>..\libs\DMF-Common-Library.dll</HintPath>
+    </Reference>
+    <Reference Include="XNode">
+      <HintPath>..\libs\XNode.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DuperyCommonLibrary\DuperyCommonLibrary.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputPath>..\UnexpectedGuests\builds\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <Target Name="PostBuildCopy" AfterTargets="PostBuildEvent">
+    <ItemGroup>
+      <FilesToCopy Include="$(TargetDir)UnexpectedGuests.dll" />
+      <ImagesToCopy Include="$(ProjectDir)mod_images\*.*" />
+    </ItemGroup>
+
+    <Copy SourceFiles="@(FilesToCopy)" DestinationFolder="D:\SteamLibrary\steamapps\common\Dupery\Mods\UnexpectedGuests" />
+    <Copy SourceFiles="@(ImagesToCopy)" DestinationFolder="D:\SteamLibrary\steamapps\common\Dupery\Mods\UnexpectedGuests\mod_images" />
+  </Target>
+</Project>
