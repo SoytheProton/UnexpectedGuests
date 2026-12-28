@@ -14,7 +14,7 @@ public class UnexpectedGuestsPlugin : IDuperyPlugin
 {
     public ID PluginID { get; } = new("soytheproton", "UnexpectedGuests");
 
-    public Version PluginVersion { get; } = new(1, 0, 0);
+    public Version PluginVersion { get; } = new(1, 0, 1);
 
     public IDictionary<ID, DependencyData> PluginDependencies { get; } = new Dictionary<ID, DependencyData>();
 

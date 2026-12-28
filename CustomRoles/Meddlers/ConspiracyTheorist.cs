@@ -28,6 +28,8 @@ public class ConspiracyTheorist : UnexpectedGuestsRoleData
         target_address = saved[0];
         has_triggered = intToBool(saved[1]);
     }
+    private static int _defaultChance = 50;
+    
     private int target_address = -1;   
     private bool has_triggered;   
     public override string getUniqueSaveData() => $"{target_address},{boolToInt(has_triggered)}";
@@ -40,12 +42,14 @@ public class ConspiracyTheorist : UnexpectedGuestsRoleData
     protected override RoleClassifications getStartingClassification() => RoleClassifications.MEDDLER;
 
     public override string english_description =>
-        $"{TextHelper.whenInvestigatedIAnnounce} a random {Keywords.ADDRESS.toString()}. If they aren't {Alignments.EVIL.toString()}, I become {Alignments.EVIL.toString()}.";
+        $"{TextHelper.whenInvestigated} I might {Keywords.ANNOUNCE.toString()} an {TextHelper.evilRole}'s {Keywords.ADDRESS.toString()}. If they aren't {Alignments.EVIL.toString()}, I become {Alignments.EVIL.toString()}.";
 
     public override List<(DescriptionType, string)> english_extra_descriptions =>
     [
+        (DescriptionType.SPECIAL,
+            $"I have a 50% chance of {"announcing".asKeyword(Keywords.ANNOUNCE)} an {TextHelper.evilRole}'s {Keywords.ADDRESS.toString()}."),
         (DescriptionType.LYING_OR_TAINTED,
-            $"{TextHelper.whenIAmLyingOrTainted}, I do not change my {Keywords.ALIGNMENT.toString()}."),
+            $"{TextHelper.whenIAmLyingOrTainted}, I do not change my {Keywords.ALIGNMENT.toString()}.")
     ];
 
     public override bool hasInfo => true;
@@ -53,6 +57,7 @@ public class ConspiracyTheorist : UnexpectedGuestsRoleData
     public override string generateInfoString(CaseSnapshot _snap)
     {
         var list = _snap.board.getRolesInPlay().Values.Where(r => r.getAddress() != address).ToList();
+        list = random.Next(0, 100) >= _defaultChance ? list.Where(r => r.getVisualAlignment() == Alignments.EVIL).ToList() : list.Where(r => r.getVisualAlignment() == Alignments.GOOD).ToList();
         var data = list.getRandomElementFromList(random);
         if (data.getVisualAlignment() != Alignments.EVIL && !tainted && !lying)
         {

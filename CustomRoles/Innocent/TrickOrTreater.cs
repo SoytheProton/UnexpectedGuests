@@ -9,7 +9,7 @@ using Random = System.Random;
 
 namespace UnexpectedGuests.CustomRoles.Innocent;
 
-public class TrickOrTreater : UnexpectedGuestsRoleData, IHaveRoleAbility
+public class TrickOrTreater : UnexpectedGuestsRoleData, IHaveRoleAbility, IAmClockRole
 {
     public TrickOrTreater(Random _random) : base(_random) { }
     public TrickOrTreater(Random _random, RoleData _true_self) : base(_random, _true_self) { }
@@ -24,6 +24,8 @@ public class TrickOrTreater : UnexpectedGuestsRoleData, IHaveRoleAbility
     {
         target_address = RoleHelper.tryLoadSingleValueFromUniqueData(role, _save);
     }
+    private int hour_trigger = 12;
+    private bool triggered;
     
     private int target_address = -1;
     public override Roles role => roleValue;
@@ -36,20 +38,20 @@ public class TrickOrTreater : UnexpectedGuestsRoleData, IHaveRoleAbility
     protected override RoleClassifications getStartingClassification() => RoleClassifications.INNOCENT;
     
     
-    public override string english_description => $"{Keywords.ABILITY.toStringCap()}: Pick an {Keywords.ALIVE.toString()} {Keywords.UNINVESTIGATED.toString()} {Keywords.ROLE.toString()}. If they are {Alignments.GOOD.toString()}, I will {Keywords.ANNOUNCE.toString()} \"{getEnglishGood("")}\". Otherwise, I will {Keywords.ANNOUNCE.toString()} \"{getEnglishEvil("")}\".";
+    public override string english_description => $"{Keywords.ABILITY.toStringCap()}: Pick an {Keywords.ALIVE.toString()} {Keywords.UNINVESTIGATED.toString()} {Keywords.ROLE.toString()}. If they are {Alignments.GOOD.toString()}, I will {Keywords.ANNOUNCE.toString()} \"{getEnglishGood("")}\". Otherwise, I will {Keywords.ANNOUNCE.toString()} \"{getEnglishEvil("")}\".\nAfter the {hour_trigger}th hour, I {Keywords.INVESTIGATE.toString()} myself and {Keywords.ANNOUNCE.toString()} \"{getEnglishInvestigation()}\".";
     
     public override List<(DescriptionType, string)> english_extra_descriptions =>
     [
-        (DescriptionType.LYING_OR_TAINTED, $"{TextHelper.whenIAmLyingOrTainted}, I will always {Keywords.ANNOUNCE.toString()} the message opposite of its actual {Keywords.ALIGNMENT.toString()}.")
+        (DescriptionType.LYING_OR_TAINTED, $"{TextHelper.whenIAmLyingOrTainted}, I will always {Keywords.ANNOUNCE.toString()} the message opposite of its actual {Keywords.ALIGNMENT.toString()}. I will always {Keywords.INVESTIGATE.toString()} myself after the {hour_trigger}th hour.")
     ];
     
-    public override RoleGenerationConstraints getGenerationConstraints() => new(RoleGenerationMarkers.HAS_ABILITY, new InPlayRequireRoleGC(RoleGenerationMarkers.INVESTIGATION_BLOCKER, 2, DisguiseConstraintType.NEVER_IGNORE));
-    
-    public override bool hasInfo => target_address != -1;
+    public override bool hasInfo => target_address != -1 || triggered;
     public override string generateInfoString(CaseSnapshot _snap)
     {
         if (target_address == -1)
         {
+            if (triggered)
+                return checkTranslation(loc_investigate_key, getEnglishInvestigation);
             Debug.LogError($"Trying to get info before choice has been made! {role}!");
             return "";
         }
@@ -63,6 +65,11 @@ public class TrickOrTreater : UnexpectedGuestsRoleData, IHaveRoleAbility
     private string getInfo(int _target, bool isGood) => isGood ? checkTranslationWithData(loc_good_info_key, getEnglishGood, _target) : checkTranslationWithData(loc_bad_info_key, getEnglishEvil, _target);
     private string getEnglishGood(string _data) => $"#{_data} gave me candy!";
     private string getEnglishEvil(string _data) => $"#{_data} was too scary!";
+    private string getEnglishInvestigation() => "Trick or Treat!";
+    
+    private string loc_good_info_key => $"{role} [info_good]";
+    private string loc_bad_info_key => $"{role} [info_bad]";
+    private string loc_investigate_key => $"{role} [investigate]";
     
     protected override Dictionary<Vector2Int, Maybe<Either<RoleData, LocationData>>> onAbilityUsedAction(
         Dictionary<Vector2Int, Maybe<Either<RoleData, LocationData>>> _board,
@@ -88,8 +95,15 @@ public class TrickOrTreater : UnexpectedGuestsRoleData, IHaveRoleAbility
 
     public bool allowSelfTarget => false;
     
-    private string loc_good_info_key => $"{role} [info_good]";
-    private string loc_bad_info_key => $"{role} [info_bad]";
+    public Dictionary<Vector2Int, Maybe<Either<RoleData, LocationData>>> onTimePassed(Dictionary<Vector2Int, Maybe<Either<RoleData, LocationData>>> _board, int _rep, int _new_time)
+    {
+        if (_new_time >= hour_trigger && !triggered && !arrested && !dead && !investigated)
+        {
+            triggered = true;
+            setInvestigatedOuter();
+        }
+        return _board;
+    }
 }
 
 public class TrickOrTreaterRoleFactory : IRoleDataFactory

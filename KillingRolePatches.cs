@@ -21,9 +21,8 @@ public static class KillingRolePatches
             {
                 yield return AccessTools.Method(typeof(Mole), nameof(RoleData.getGenerationConstraints));
                 yield return AccessTools.Method(typeof(Sniper), nameof(RoleData.getGenerationConstraints));
-                yield return AccessTools.Method(typeof(Pirate), nameof(RoleData.getGenerationConstraints));
+                yield return AccessTools.Method(typeof(Shark), nameof(RoleData.getGenerationConstraints));
                 yield return AccessTools.Method(typeof(Cannoneer), nameof(RoleData.getGenerationConstraints));
-                yield return AccessTools.Method(typeof(Raider), nameof(RoleData.getGenerationConstraints));
                 yield return AccessTools.Method(typeof(Enforcer), nameof(RoleData.getGenerationConstraints));
                 yield return AccessTools.Method(typeof(SerialKiller), nameof(RoleData.getGenerationConstraints));
             }

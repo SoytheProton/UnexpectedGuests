@@ -27,7 +27,7 @@ public class Solicitor : UnexpectedGuestsRoleData
     }
     private int stopped_investigation = -1;
     // this isn't saved because it doesn't actually do a lot if it is. No point.
-    private bool reset_invest;
+    private bool reset_invest = true;
     public override string getUniqueSaveData() => stopped_investigation.ToString();
 
     public static Roles roleValue;
@@ -38,12 +38,13 @@ public class Solicitor : UnexpectedGuestsRoleData
     protected override RoleClassifications getStartingClassification() => RoleClassifications.MEDDLER;
     
     
-    public override string english_description => $"When I am {Keywords.UNINVESTIGATED.toString()} and you {Keywords.INVESTIGATE.toString()} a {TextHelper.surroundingNeighbour}, I will make you {Keywords.INVESTIGATE.toString()} me instead. If I am {TextHelper.investigated}, an extra hour passes instead.";
+    public override string english_description => $"When you {Keywords.INVESTIGATE.toString()} a {TextHelper.surroundingNeighbour} while I am {TextHelper.investigated}, an extra hour passes. If I am {Keywords.UNINVESTIGATED.toString()}, I will stop any {Keywords.SURROUNDING.toString()} {"investigation".asKeyword(Keywords.INVESTIGATE)} and make you {Keywords.INVESTIGATE.toString()} me instead.";
     
     public override List<(DescriptionType, string)> english_extra_descriptions =>
     [
         (DescriptionType.SPECIAL, $"{TextHelper.whenInvestigatedIAnnounce} \"{getInfo()}\"."),
-        (DescriptionType.LYING_OR_TAINTED, $"When I am {TextHelper.lying}, {TextHelper.tainted}, {Keywords.DEAD.toString()}, or {TextHelper.arrested}, no extra time will pass when {TextHelper.investigating} {TextHelper.surroundingNeighbours}.")
+        (DescriptionType.SPECIAL, $"When I redirect your {"investigation".asKeyword(Keywords.INVESTIGATE)}, I will ignore any {"investigation".asKeyword(Keywords.INVESTIGATE)} blockers."),
+        (DescriptionType.LYING_OR_TAINTED, $"When I am {TextHelper.lying}, {TextHelper.tainted}, {Keywords.DEAD.toString()}, or {TextHelper.arrested}, no extra time will pass when {TextHelper.investigating} {TextHelper.surroundingNeighbours}. I will still redirect your {"investigation".asKeyword(Keywords.INVESTIGATE)} when I am {TextHelper.lyingOrTainted}.")
     ];
 
     public override RoleGenerationConstraints getGenerationConstraints() => new(new PositionRoleGC(GCPosition.SURROUNDING, DisguiseConstraintType.NEVER_IGNORE));
@@ -93,7 +94,7 @@ public class Solicitor : UnexpectedGuestsRoleData
         reset_invest = true;
         stopped_investigation = _investigated_address;
         
-        setInvestigatedOuter();
+        setInvestigatedOuter(true);
         return _board;
     }
 }

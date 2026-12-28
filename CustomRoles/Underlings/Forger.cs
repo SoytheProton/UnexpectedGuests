@@ -44,7 +44,7 @@ public class Forger : UnexpectedGuestsRoleData
     protected override Alignments getStartingAlignment() => Alignments.EVIL;
     protected override RoleClassifications getStartingClassification() => RoleClassifications.UNDERLING;
     
-    public override string english_description => $"I might {Keywords.REVEAL.toString()} a {Keywords.ROLE.toString()} you {Keywords.ARREST.toString()} as a {role.toString()}. {TextHelper.iLieAndPretendSuspected}.";
+    public override string english_description => $"I might {Keywords.REVEAL.toString()} any {Keywords.ROLE.toString()} you {Keywords.ARREST.toString()} as a {role.toString()}. {TextHelper.iLieAndPretendSuspected}.";
     
     public override List<(DescriptionType, string)> english_extra_descriptions =>
     [
@@ -52,6 +52,7 @@ public class Forger : UnexpectedGuestsRoleData
     ];
     
     protected override DisguiseCharacteristics generateDisguiseCharacteristics(Case _case_ref) => CaseHelper.getGoodDisguise(DisguiseTarget.SUSPECTED);
+    public override RoleGenerationConstraints getGenerationConstraints() => new(new ClassificationRatioGC(RoleClassifications.UNDERLING, 2));
     
     public override bool has_truth_hover_focus => _forged.Count > 0;
     public override bool checkEndHoverTruthFocus(CaseSnapshot _snap, Vector2Int _position, Either<RoleData, LocationData> _occupent) => _occupent.is_a && _forged.Contains(_occupent.maybe_a.value.getAddress());
