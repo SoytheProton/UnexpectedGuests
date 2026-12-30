@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
-using UnexpectedGuests.CustomRoles;
 using UnexpectedGuests.CustomRoles.Innocent;
 
 namespace UnexpectedGuests;

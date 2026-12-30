@@ -24,15 +24,24 @@ public class ConspiracyTheorist : UnexpectedGuestsRoleData
         Func<RoleDataSave, RoleData> _from_save
     ) : base(_save, _info, _disguise, _random, _from_save)
     {
-        var saved = _save.unique_data.fromStringCommaSeperate();
-        target_address = saved[0];
-        has_triggered = intToBool(saved[1]);
+        try
+        {
+            var saved = _save.unique_data.fromStringCommaSeperate();
+            target_address = saved[0];
+            has_triggered = saved[1].intToBool();
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError($"Problem loading role {role}! ({_save.unique_data}) Error: {ex}");
+            target_address = -1;
+            has_triggered = false;
+        }
     }
     private static int _defaultChance = 50;
     
     private int target_address = -1;   
     private bool has_triggered;   
-    public override string getUniqueSaveData() => $"{target_address},{boolToInt(has_triggered)}";
+    public override string getUniqueSaveData() => $"{target_address},{has_triggered.boolToInt()}";
     
     public override Roles role => roleValue;
     public static Roles roleValue;
@@ -62,20 +71,25 @@ public class ConspiracyTheorist : UnexpectedGuestsRoleData
         if (data.getVisualAlignment() != Alignments.EVIL && !tainted && !lying)
         {
             alignment = Alignments.EVIL;
+            has_triggered = true;
             if (!is_true_self)
                 true_self.value.setAlignment(Alignments.EVIL);
         }
         target_address = data.getAddress();
-        return checkTranslationWithData(getEnglishGood, data.getAddress());
+        return checkTranslationWithData(getEnglishInfo, data.getAddress());
     }
     
     public override bool has_hover_focus => target_address != -1;
     public override bool checkHoverFocus(CaseSnapshot _snap, Vector2Int _position, Either<RoleData, LocationData> _occupent) => _occupent.is_a && _occupent.maybe_a.value.getAddress() == target_address;
     
-    private string getEnglishGood(string _data) => $"#{_data} is working with the Syndicate!";
+    private string getEnglishInfo(string _data) => $"#{_data} is working with the Syndicate!";
     
-    public override string getTruthString() => !has_triggered ? base.getTruthString() : checkTranslation(loc_default_truth_key, getTruthEnglish);
-    private string getTruthEnglish() => "I was drove myself insane!";
+    public override string getTruthString() => is_true_self ? has_triggered ? checkTranslation(loc_evil_truth_key, getEvilTruthEnglish) : checkTranslation(loc_good_truth_key, getGoodTruthEnglish) : base.getTruthString();
+    private string getGoodTruthEnglish() => "I knew it!";
+    private string getEvilTruthEnglish() => "I drove myself insane!";
+    
+    private string loc_good_truth_key => $"{role} [good]";
+    private string loc_evil_truth_key => $"{role} [evil]";
 }
 
 public class ConspiracyTheoristRoleFactory : IRoleDataFactory

@@ -5,7 +5,6 @@ using GRGLib.Serializable;
 using HarmonyLib;
 using Leads;
 using Nodes.Logic;
-using UnexpectedGuests.CustomRoles;
 using UnexpectedGuests.CustomRoles.Innocent;
 using UnexpectedGuests.CustomRoles.Meddlers;
 using UnexpectedGuests.CustomRoles.Traitors;
@@ -154,7 +153,7 @@ public static class RolesSetsHelper{
         _regionData.register_modded_set(ref tier_up_sets,
         [
             Roles.VALET,
-            Roles.BIG_BLIND,
+            Roles.TAXMAN,
             Roles.VIP,
             Roles.VIOLENT_HOST,
             HeadHoncho.roleValue,

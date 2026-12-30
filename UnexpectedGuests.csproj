@@ -15,6 +15,9 @@
     <Reference Include="Assembly-CSharp">
       <HintPath>..\libs\Assembly-CSharp.dll</HintPath>
     </Reference>
+    <Reference Include="gildedrunegames.grglocalisation">
+      <HintPath>..\libs\gildedrunegames.grglocalisation.dll</HintPath>
+    </Reference>
     <Reference Include="grglib">
       <HintPath>..\libs\gildedrunegames.grglib.dll</HintPath>
     </Reference>

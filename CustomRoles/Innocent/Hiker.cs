@@ -66,7 +66,7 @@ public class Hiker : UnexpectedGuestsRoleData
         var targets = new List<RoleData>();
         foreach (var roleData in list)
         {
-            targets.AddRange(_snap.board.getAdjacentRolesFromGridPos(roleData.getBoardPosition(), case_ref.board_size).Where(r => r.getVisualAlignment() == alignmentCheck));
+            targets.AddRange(_snap.board.getAdjacentRolesFromGridPos(roleData.getBoardPosition(), case_ref.board_size).Where(r => r.getVisualAlignment() == alignmentCheck && r.getAddress() != address));
         }
 
         if (targets.Count == 0)

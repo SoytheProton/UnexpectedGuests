@@ -27,21 +27,18 @@ public class GraveDigger : UnexpectedGuestsRoleData
         try
         {
             var list = _save.unique_data.fromStringCommaSeperate();
-            killed_address = list[0];
-            killer_address = list[1];
+            target_addresses = list.ToArray();
         }
         catch (Exception ex)
         {
             Debug.LogError($"Problem loading role {role}! ({_save.unique_data}) Error: {ex}");
-            killer_address = killed_address = -1;
+            target_addresses = [];
         }
     }
     
-    public override string getUniqueSaveData() => new List<int>([killed_address, killer_address]).toStringCommaSeperated();
+    public override string getUniqueSaveData() => new List<int>(target_addresses).toStringCommaSeperated();
     
-    private int killed_address = -1;
-    private int killer_address = -1;
-    
+    private int[] target_addresses = new int[3];
     
     public override Roles role => roleValue;
     public static Roles roleValue;
@@ -51,14 +48,14 @@ public class GraveDigger : UnexpectedGuestsRoleData
     protected override RoleClassifications getStartingClassification() => RoleClassifications.INNOCENT;
 
     public override string english_description =>
-        $"When a {Keywords.ROLE.toString()} {TextHelper.dies}, I will {Keywords.ANNOUNCE.toString()} the {Keywords.ADDRESS.toString()} of the killer.";
+        $"When a {Keywords.ROLE.toString()} {TextHelper.dies}, I will {Keywords.ANNOUNCE.toString()} the {TextHelper.addresses} of {2} {TextHelper.roles}, one of which is the killer's.";
 
     public override List<(DescriptionType, string)> english_extra_descriptions =>
     [
         (DescriptionType.SPECIAL,
             $"If there is no {Keywords.ROLE.toString()} {Keywords.DEAD.toString()}, I will {Keywords.ANNOUNCE.toString()} \"{getBlankInfoEnglish()}\" even when I am {TextHelper.lyingOrTainted}."),
         (DescriptionType.LYING_OR_TAINTED,
-            $"{TextHelper.whenIAmLyingOrTainted}, I pick a random incorrect {Keywords.ADDRESS.toString()} and {Keywords.ANNOUNCE.toString()} they are the killer. I will always correctly {Keywords.ANNOUNCE.toString()} who {"died".asKeyword(Keywords.DEAD)}."),
+            $"{TextHelper.whenIAmLyingOrTainted}, I will {Keywords.ANNOUNCE.toString()} {2} random incorrect {TextHelper.addresses}. I will always correctly {Keywords.ANNOUNCE.toString()} who {"died".asKeyword(Keywords.DEAD)}."),
     ];
 
     public override RoleGenerationConstraints getGenerationConstraints() => new([new InPlayRequireRoleGC(KillingRolePatches.KILLER, 1, DisguiseConstraintType.NEVER_IGNORE), new LeadRequireGC(KillingRolePatches.KILLER)]);
@@ -66,18 +63,20 @@ public class GraveDigger : UnexpectedGuestsRoleData
     public override bool hasInfo => true;
     public override string generateInfoString(CaseSnapshot _snap)
     {
-        if (killed_address == -1 || killer_address == -1)
+        if (target_addresses.Any(i => i <= 0))
             return checkTranslation(loc_no_info_key, getBlankInfoEnglish);
-        var declaredKiller = killer_address;
+        var victim = target_addresses[0];
+        List<int> killers = [target_addresses[1], target_addresses[2]];
+        killers.Sort();
 
-        return getInfo(killed_address, declaredKiller);
+        return getInfo(killers[0], killers[1], victim);
     }
-    private string getInfo(int _target, int _killer)
+    private string getInfo(int _target, int _target2, int _killed)
     {
-        return checkTranslationWithReplace((Func<string>) (() => getInfoEnglish(_killer.ToString(), _target.ToString())), _killer.ToString, _target.ToString);
+        return checkTranslationWithReplace((Func<string>) (() => getInfoEnglish(_target.ToString(), _target2.ToString(), _killed.ToString())), _target.ToString, _target2.ToString, _killed.ToString);
     }
 
-    private string getInfoEnglish(string _data_1, string _data_2) => $"#{_data_1} killed #{_data_2}!";
+    private string getInfoEnglish(string _data_1, string _data_2, string _data_3) => $"#{_data_1} or #{_data_2} killed #{_data_3}!";
 
     private string getBlankInfoEnglish() => "There be ghosts here...";
     private string loc_no_info_key => $"{role} [no_info]";
@@ -89,26 +88,37 @@ public class GraveDigger : UnexpectedGuestsRoleData
         int _murdered_address,
         Maybe<RoleData> _killer)
     {
-        if (dead)
+        if (dead || target_addresses[0] == _murdered_address)
             return _board;
-        killed_address = _murdered_address;
-        killer_address = _killer.is_some ? _killer.value.getAddress() : -1;
-        if(killer_address == -1)
+        target_addresses[0] = _murdered_address;
+
+        var killerAddress = _killer.is_some ? _killer.value.getAddress() : -1;
+        if(killerAddress == -1)
             Debug.LogError("GRAVE DIGGER DID NOT FIND KILLER! What.");
+        
+        var list = _board.getRolesInPlay().Values.Where(r => r.getAddress() != killerAddress && r.getAddress() != address && (!r.getIsDead() || r.getAddress() == _murdered_address) && !r.getIsArrested()).ToList();
+        if(list.Count <= 1)
+            list = _board.getRolesInPlay().Values.Where(r => r.getAddress() != killerAddress).ToList();
+        
+        var rand = list.getRandomElementFromList(random);
+        target_addresses[1] = rand.getAddress();
         
         if(tainted || lying) 
         {
-            var list = _board.getRolesInPlay().Values.Where(r => r.getAddress() != killer_address && r.getAddress() != _murdered_address && r.getAddress() != address && !r.getIsDead() && !r.getIsArrested()).ToList();
-            if(list.Count == 0)
-                list = _board.getRolesInPlay().Values.Where(r => r.getAddress() != killer_address).ToList();
-            killer_address = list.getRandomElementFromList(random).getAddress();
+            list.Remove(rand);
+            rand = list.getRandomElementFromList(random);
+            target_addresses[2] = rand.getAddress();
+        }
+        else
+        {
+            target_addresses[2] = killerAddress;
         }
         resetInfo();
         return _board;
     }
     
     public override bool has_hover_focus => true;
-    public override bool checkHoverFocus(CaseSnapshot _snap, Vector2Int _position, Either<RoleData, LocationData> _occupent) => _occupent.is_a && (_occupent.maybe_a.value.getAddress() == killed_address || _occupent.maybe_a.value.getAddress() == killer_address);
+    public override bool checkHoverFocus(CaseSnapshot _snap, Vector2Int _position, Either<RoleData, LocationData> _occupent) => _occupent.is_a && target_addresses.Contains(_occupent.maybe_a.value.getAddress());
 }
 
 public class GraveDiggerRoleFactory : IRoleDataFactory

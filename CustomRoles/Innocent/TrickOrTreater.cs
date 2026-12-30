@@ -42,7 +42,7 @@ public class TrickOrTreater : UnexpectedGuestsRoleData, IHaveRoleAbility, IAmClo
     
     public override List<(DescriptionType, string)> english_extra_descriptions =>
     [
-        (DescriptionType.LYING_OR_TAINTED, $"{TextHelper.whenIAmLyingOrTainted}, I will always {Keywords.ANNOUNCE.toString()} the message opposite of its actual {Keywords.ALIGNMENT.toString()}. I will always {Keywords.INVESTIGATE.toString()} myself after the {hour_trigger}th hour.")
+        (DescriptionType.LYING_OR_TAINTED, $"{TextHelper.whenIAmLyingOrTaintIAnnounceOppositeOfTrue}. I will always {Keywords.INVESTIGATE.toString()} myself after the {hour_trigger}th hour.")
     ];
     
     public override bool hasInfo => target_address != -1 || triggered;

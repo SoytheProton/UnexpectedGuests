@@ -57,7 +57,9 @@ public class Forger : UnexpectedGuestsRoleData
     public override bool has_truth_hover_focus => _forged.Count > 0;
     public override bool checkEndHoverTruthFocus(CaseSnapshot _snap, Vector2Int _position, Either<RoleData, LocationData> _occupent) => _occupent.is_a && _forged.Contains(_occupent.maybe_a.value.getAddress());
 
-    public override string getTruthString() => (_forged.Count > 0 ? $"I forged {CaseHelper.getSimpleMultiAddress(_forged)}." + "\n" : "") + base.getTruthString();
+    public override string getTruthString() => (_forged.Count > 0 ? checkTranslationWithData(getEnglishTruthString, CaseHelper.getSimpleMultiAddress(_forged)) + "\n" : "") + base.getTruthString();
+
+    private string getEnglishTruthString(string _data) => $"I forged {_data}.";
     
     protected override Dictionary<Vector2Int, Maybe<Either<RoleData, LocationData>>> onArrestAction(
         Dictionary<Vector2Int, Maybe<Either<RoleData, LocationData>>> _board,

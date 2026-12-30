@@ -61,7 +61,9 @@ public class Crook : UnexpectedGuestsRoleData
     public override bool has_truth_hover_focus => _converted.Count > 0;
     public override bool checkEndHoverTruthFocus(CaseSnapshot _snap, Vector2Int _position, Either<RoleData, LocationData> _occupent) => _occupent.is_a && _converted.Contains(_occupent.maybe_a.value.getAddress());
 
-    public override string getTruthString() => (_converted.Count > 0 ? $"I converted {CaseHelper.getSimpleMultiAddress(_converted)}." + "\n" : "") + base.getTruthString();
+    public override string getTruthString() => (_converted.Count > 0 ? checkTranslationWithData(getEnglishTruthString, CaseHelper.getSimpleMultiAddress(_converted)) + "\n" : "") + base.getTruthString();
+
+    private string getEnglishTruthString(string _data) => $"I made {_data} evil.";
     
     protected override Dictionary<Vector2Int, Maybe<Either<RoleData, LocationData>>> onArrestAction(
         Dictionary<Vector2Int, Maybe<Either<RoleData, LocationData>>> _board,

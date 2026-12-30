@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Reflection;
 using DMF_Lib;
 using HarmonyLib;
-using UnexpectedGuests.CustomRoles;
 using UnexpectedGuests.CustomRoles.Innocent;
 using UnexpectedGuests.CustomRoles.Meddlers;
 using UnexpectedGuests.CustomRoles.Traitors;
@@ -14,7 +13,7 @@ public class UnexpectedGuestsPlugin : IDuperyPlugin
 {
     public ID PluginID { get; } = new("soytheproton", "UnexpectedGuests");
 
-    public Version PluginVersion { get; } = new(1, 0, 1);
+    public Version PluginVersion { get; } = new(1, 0, 2);
 
     public IDictionary<ID, DependencyData> PluginDependencies { get; } = new Dictionary<ID, DependencyData>();
 
@@ -44,6 +43,10 @@ public class UnexpectedGuestsPlugin : IDuperyPlugin
         modPath.RegisterSpriteFromName(Desperado.ID, core);
         modPath.RegisterSpriteFromName(Volcanist.ID, core);
         modPath.RegisterSpriteFromName(Lepidopterist.ID, core);
+        modPath.RegisterSpriteFromName(Toxicologist.ID, core);
+        modPath.RegisterSpriteFromName(Elder.ID, core);
+        modPath.RegisterSpriteFromName(TrophyHunter.ID, core);
+        modPath.RegisterSpriteFromName(GhillieSuit.ID, core);
     }
 
     public void Init(InitCore core)
@@ -60,12 +63,16 @@ public class UnexpectedGuestsPlugin : IDuperyPlugin
         GraveDigger.roleValue = InitHelper.RegisterRole(core, GraveDigger.ID, new GraveDiggerRoleFactory(), RoleClassifications.INNOCENT, Regions.OFFICE);
         Attorney.roleValue = InitHelper.RegisterRole(core, Attorney.ID, new AttorneyRoleFactory(), RoleClassifications.INNOCENT, Regions.OFFICE);
         Crook.roleValue = InitHelper.RegisterRole(core, Crook.ID, new CrookRoleFactory(), RoleClassifications.UNDERLING, Regions.OFFICE, Regions.CASINO);
-        Solicitor.roleValue = InitHelper.RegisterRole(core, Solicitor.ID, new SolicitorRoleFactory(), RoleClassifications.MEDDLER, Regions.OFFICE, Regions.DOCKS);
+        Solicitor.roleValue = InitHelper.RegisterRole(core, Solicitor.ID, new SolicitorRoleFactory(), RoleClassifications.MEDDLER, Regions.OFFICE);
         Hiker.roleValue = InitHelper.RegisterRole(core, Hiker.ID, new HikerRoleFactory(), RoleClassifications.INNOCENT, Regions.OFFICE);
         ConspiracyTheorist.roleValue = InitHelper.RegisterRole(core, ConspiracyTheorist.ID, new ConspiracyTheoristRoleFactory(), RoleClassifications.MEDDLER, Regions.OFFICE, Regions.DOCKS);
         Desperado.roleValue = InitHelper.RegisterRole(core, Desperado.ID, new DesperadoRoleFactory(), RoleClassifications.UNDERLING, Regions.OFFICE);
         Volcanist.roleValue = InitHelper.RegisterRole(core, Volcanist.ID, new VolcanistRoleFactory(), RoleClassifications.TRAITOR, Regions.OFFICE, Regions.DOCKS);
         Lepidopterist.roleValue = InitHelper.RegisterRole(core, Lepidopterist.ID, new LepidopteristRoleFactory());
+        Toxicologist.roleValue = InitHelper.RegisterRole(core, Toxicologist.ID, new ToxicologistRoleFactory(), RoleClassifications.INNOCENT, Regions.OFFICE);
+        Elder.roleValue = InitHelper.RegisterRole(core, Elder.ID, new ElderRoleFactory(), RoleClassifications.MEDDLER, Regions.OFFICE);
+        TrophyHunter.roleValue = InitHelper.RegisterRole(core, TrophyHunter.ID, new TrophyHunterRoleFactory(), RoleClassifications.TRAITOR, Regions.OFFICE);
+        GhillieSuit.roleValue = InitHelper.RegisterRole(core, GhillieSuit.ID, new GhillieSuitRoleFactory(), RoleClassifications.UNDERLING);
         
         var harmony = new Harmony("soytheproton");
         harmony.PatchAll(Assembly.GetExecutingAssembly());

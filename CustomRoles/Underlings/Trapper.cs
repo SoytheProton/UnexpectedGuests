@@ -48,7 +48,7 @@ public class Trapper : UnexpectedGuestsRoleData
     protected override Alignments getStartingAlignment() => Alignments.EVIL;
     protected override RoleClassifications getStartingClassification() => RoleClassifications.UNDERLING;
     
-    public override string english_description => $"I randomly trap {1} to {_trapLimit} {TextHelper.innocentRoles} that are {Keywords.SURROUNDING.toString()} me. If you {Keywords.INVESTIGATE.toString()} them, I {Keywords.KILL.toString()} them. {TextHelper.iLieAndPretendSuspected}.";
+    public override string english_description => $"I randomly trap {1} to {_trapLimit} {TextHelper.innocentRoles} that are {Keywords.SURROUNDING.toString()} me. When they are {TextHelper.investigated}, I {Keywords.KILL.toString()} them. {TextHelper.iLieAndPretendSuspected}.";
     
     public override List<(DescriptionType, string)> english_extra_descriptions =>
     [
@@ -62,7 +62,9 @@ public class Trapper : UnexpectedGuestsRoleData
     public override bool has_truth_hover_focus => _trapped.Count > 0;
     public override bool checkEndHoverTruthFocus(CaseSnapshot _snap, Vector2Int _position, Either<RoleData, LocationData> _occupent) => _occupent.is_a && _trapped.Contains(_occupent.maybe_a.value.getAddress());
     
-    public override string getTruthString() => (_trapped.Count > 0 ? $"I trapped {CaseHelper.getSimpleMultiAddress(_trapped)}." + "\n" : "") + base.getTruthString();
+    public override string getTruthString() => (_trapped.Count > 0 ? checkTranslationWithData(getEnglishTruthString, CaseHelper.getSimpleMultiAddress(_trapped)) + "\n" : "") + base.getTruthString();
+
+    private string getEnglishTruthString(string _data) => $"I trapped {_data}.";
     
     protected override Dictionary<Vector2Int, Maybe<Either<RoleData, LocationData>>> onRoundStartAction(
         Dictionary<Vector2Int, Maybe<Either<RoleData, LocationData>>> _board,

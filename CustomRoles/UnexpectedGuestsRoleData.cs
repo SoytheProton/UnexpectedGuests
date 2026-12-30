@@ -52,14 +52,4 @@ public abstract class UnexpectedGuestsRoleData : RoleData
         }
         return newText.ToString();
     }
-
-    public static int boolToInt(bool boolean)
-    {
-        return boolean ? 1 : 0;
-    }
-
-    public static bool intToBool(int integer)
-    {
-        return integer > 0;
-    } 
 }

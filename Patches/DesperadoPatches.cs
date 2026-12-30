@@ -1,7 +1,6 @@
 ﻿using System.Linq;
 using GRGLib.Maybe;
 using HarmonyLib;
-using UnexpectedGuests.CustomRoles;
 using UnexpectedGuests.CustomRoles.Underlings;
 using Visual;
 

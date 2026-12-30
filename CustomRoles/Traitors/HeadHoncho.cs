@@ -11,7 +11,7 @@ using Random = System.Random;
 
 namespace UnexpectedGuests.CustomRoles.Traitors;
 
-public class HeadHoncho : UnexpectedGuestsRoleData
+public class HeadHoncho : UnexpectedGuestsRoleData, IModifyRatioRole
 {
     public HeadHoncho(Random _random) : base(_random) { }
     public HeadHoncho(Random _random, RoleData _true_self) : base(_random, _true_self) { }
@@ -35,7 +35,7 @@ public class HeadHoncho : UnexpectedGuestsRoleData
         }
     }
 
-    public bool hasAlteredRatio;
+    private bool _hasAlteredRatio;
     
     private readonly List<int> _traitored = [];
     public override string getUniqueSaveData() => _traitored.toStringCommaSeperated();
@@ -101,6 +101,19 @@ public class HeadHoncho : UnexpectedGuestsRoleData
     public override List<RevealLineSettings> getRevealLines(CaseSnapshot _snap)
     {
         return _traitored.Count < 2 ? getRevealLineToTargets(RevealLineColour.PURPLE, _snap, _traitored) : base.getRevealLines(_snap);
+    }
+
+    public bool HasModifiedRatio { get => _hasAlteredRatio; set => _hasAlteredRatio = value; }
+    
+    public void ModifyRatio(Dictionary<RoleClassifications, int> visualRatio)
+    {
+        visualRatio[RoleClassifications.MEDDLER]--;
+        if (visualRatio[RoleClassifications.MEDDLER] <= 0)
+            Debug.LogError("HEAD HONCHO SET MEDDLER RATIO BELOW ZERO");
+        visualRatio[RoleClassifications.UNDERLING]--;
+        if (visualRatio[RoleClassifications.UNDERLING] <= 0)
+            Debug.LogError("HEAD HONCHO SET UNDERLING RATIO BELOW ZERO");
+        visualRatio[RoleClassifications.TRAITOR] += 2;
     }
 }
 

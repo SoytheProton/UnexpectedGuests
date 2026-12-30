@@ -41,10 +41,10 @@ public class Lepidopterist : UnexpectedGuestsRoleData
 
     public override List<(DescriptionType, string)> english_extra_descriptions =>
     [
-        (DescriptionType.SPECIAL,
-            $"If I cannot find any roles, I will {Keywords.ANNOUNCE.toString()} \"{getNoInfoEnglish()}\"."),
         (DescriptionType.LYING_OR_TAINTED,
             $"{TextHelper.whenIAmLyingOrTainted}, I will {Keywords.ANNOUNCE.toString()} a {TextHelper.surroundingNeighbour}'s {Keywords.ADDRESS.toString()} that is not {TextHelper.lyingOrTainted}."),
+        (DescriptionType.SPECIAL,
+            $"If I cannot find any roles satisfying these conditions, I will {Keywords.ANNOUNCE.toString()} \"{getNoInfoEnglish()}\".")
     ];
     
     public override RoleGenerationConstraints getGenerationConstraints() => new(new PositionRoleGC(GCPosition.SURROUNDING, DisguiseConstraintType.NEVER_IGNORE));

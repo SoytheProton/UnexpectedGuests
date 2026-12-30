@@ -38,7 +38,7 @@ public class BlackCat : UnexpectedGuestsRoleData
     public override List<(DescriptionType, string)> english_extra_descriptions =>
     [
         (DescriptionType.LYING_OR_TAINTED,
-            $"{TextHelper.whenIAmLyingOrTainted}, I will purr if there is an {TextHelper.aliveAndNotArrested} {RoleClassifications.UNDERLING.toString()} {Keywords.SURROUNDING.toString()} me and hiss otherwise."),
+            $"{TextHelper.whenIAmLyingOrTaintIAnnounceOppositeOfTrue}."),
     ];
 
     // public override RoleGenerationConstraints getGenerationConstraints() => new(new BlackCatGC());
