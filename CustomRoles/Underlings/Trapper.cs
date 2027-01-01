@@ -52,6 +52,7 @@ public class Trapper : UnexpectedGuestsRoleData
     
     public override List<(DescriptionType, string)> english_extra_descriptions =>
     [
+        (DescriptionType.SPECIAL, $"I {Keywords.KILL.toString()} {TextHelper.roles} that start {TextHelper.investigated}."),
         (DescriptionType.SPECIAL, $"When I am {TextHelper.arrested}, {Keywords.DEAD.toString()}, or {TextHelper.tainted}, I do not {Keywords.KILL.toString()}.")
     ];
     

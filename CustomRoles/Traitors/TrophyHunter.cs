@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using DMF_Lib;
+using GRGLib.Extensions.Collections;
 using GRGLib.Maybe;
 using GRGLib.Serializable;
 using Save;
@@ -63,9 +64,10 @@ public class TrophyHunter : UnexpectedGuestsRoleData, IAmClockRole
         {
             triggered = true;
             var roles = _board.getRolesInPlay().Values.Where(r => r.getIsInvestigated()).ToList();
-            foreach (var killed in roles)
+            foreach (var killed in roles.Select(r => r.getAddress()))
             {
-                case_ref.killAddress(killed.getAddress(), this);
+                case_ref.killAddress(killed, this);
+                _killed.add(killed);
             }
         }
         return _board;

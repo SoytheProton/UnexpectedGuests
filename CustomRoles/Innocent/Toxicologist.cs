@@ -53,7 +53,7 @@ public class Toxicologist : UnexpectedGuestsRoleData, IAmClockRole
     protected override RoleClassifications getStartingClassification() => RoleClassifications.INNOCENT;
     
     
-    public override string english_description => $"I poison a random {TextHelper.aliveAndNotArrested} {RoleClassifications.UNDERLING.toString()}. After the {hour_trigger}th hour, they {TextHelper.die}.\nStarts {TextHelper.investigated}.";
+    public override string english_description => $"I poison a random {TextHelper.aliveAndNotArrested} {RoleClassifications.UNDERLING.toString()}. After the {hour_trigger}th hour, they {TextHelper.die}.";
     
     public override List<(DescriptionType, string)> english_extra_descriptions =>
     [
@@ -78,7 +78,7 @@ public class Toxicologist : UnexpectedGuestsRoleData, IAmClockRole
         return checkTranslation(loc_no_info_key, getEnglishNoInfo);
     }
     
-    private string getEnglishInfoString(string _data) => $"#{_data} was poisoned by me.";
+    private string getEnglishInfoString(string _data) => $"I poisoned #{_data}.";
     
     private string getEnglishNoInfo() => "There was nobody to poison.";
     private string loc_no_info_key => $"{role} [no_info]";
@@ -127,7 +127,6 @@ public class Toxicologist : UnexpectedGuestsRoleData, IAmClockRole
         CaseActionPayload _payload,
         List<RoleData> _suspects)
     {
-        setInvestigatedOuter();
         if (_payload is ClockCaseActionPayload clockLoad)
             investigated_at = clockLoad.hour_passed;
         else
@@ -154,7 +153,7 @@ public class Toxicologist : UnexpectedGuestsRoleData, IAmClockRole
 
     public Dictionary<Vector2Int, Maybe<Either<RoleData, LocationData>>> onTimePassed(Dictionary<Vector2Int, Maybe<Either<RoleData, LocationData>>> _board, int _rep, int _new_time)
     {
-        if (investigated_at == -1 || _poisoned <= -1 || arrested || dead)
+        if (investigated_at == -1 || _poisoned <= -1)
             return _board;
         if (_new_time >= investigated_at + hour_trigger)
         {

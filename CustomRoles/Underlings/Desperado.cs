@@ -49,7 +49,7 @@ public class Desperado : UnexpectedGuestsRoleData, IHaveRoleAbility
     ];
     
     protected override DisguiseCharacteristics generateDisguiseCharacteristics(Case _case_ref) => CaseHelper.getGoodDisguise(DisguiseTarget.SUSPECTED);
-    public override RoleGenerationConstraints getGenerationConstraints() => new(KillingRolePatches.KILLER, new ClassificationRatioGC(RoleClassifications.UNDERLING, 2));
+    public override RoleGenerationConstraints getGenerationConstraints() => new([new ClassificationRatioGC(RoleClassifications.UNDERLING, 2), new AvoidSuspectRoleGC(Roles.ACCOUNTANT, Roles.SCRAMBLER)]);
     
     protected override Dictionary<Vector2Int, Maybe<Either<RoleData, LocationData>>> onAbilityUsedAction(
         Dictionary<Vector2Int, Maybe<Either<RoleData, LocationData>>> _board,
@@ -57,7 +57,7 @@ public class Desperado : UnexpectedGuestsRoleData, IHaveRoleAbility
         int _ability_user_address,
         List<int> _target_addresses)
     {
-        if (tainted || _ability_user_address != address || !is_true_self)
+        if (tainted || _ability_user_address != address || disguise.is_some)
             return _board;
         target_address = _target_addresses[0];
         
@@ -128,10 +128,11 @@ public class Desperado : UnexpectedGuestsRoleData, IHaveRoleAbility
     
     public bool validateTarget(RoleData _roll_candidate) => !_roll_candidate.getIsDead() && !_roll_candidate.getIsArrested();
 
-    public bool allowSelfTarget => false;
+    public bool allowSelfTarget => true;
     
     public override bool has_truth_hover_focus => target_address != -1;
     public override bool checkEndHoverTruthFocus(CaseSnapshot _snap, Vector2Int _position, Either<RoleData, LocationData> _occupent) => _occupent.is_a && _occupent.maybe_a.value.getAddress() == target_address;
+    public override string getTruthString() => (target_address != -1 ? $"{TextHelper.killedOneLocalised(target_address)}" + "\n" : "") + base.getTruthString();
 }
 
 public class DesperadoRoleFactory : IRoleDataFactory

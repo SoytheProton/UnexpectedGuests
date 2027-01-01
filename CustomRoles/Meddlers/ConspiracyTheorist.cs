@@ -51,12 +51,12 @@ public class ConspiracyTheorist : UnexpectedGuestsRoleData
     protected override RoleClassifications getStartingClassification() => RoleClassifications.MEDDLER;
 
     public override string english_description =>
-        $"{TextHelper.whenInvestigated} I might {Keywords.ANNOUNCE.toString()} an {TextHelper.evilRole}'s {Keywords.ADDRESS.toString()}. If they aren't {Alignments.EVIL.toString()}, I become {Alignments.EVIL.toString()}.";
+        $"I pick a {Keywords.ROLE.toString()}'s {Keywords.ADDRESS.toString()}. They might be {Alignments.EVIL.toString()}. If they aren't {Alignments.EVIL.toString()}, I become {Alignments.EVIL.toString()}. {TextHelper.whenInvestigated}, I {Keywords.ANNOUNCE.toString()} my {Keywords.TARGET.toString()}.";
 
     public override List<(DescriptionType, string)> english_extra_descriptions =>
     [
         (DescriptionType.SPECIAL,
-            $"I have a 50% chance of {"announcing".asKeyword(Keywords.ANNOUNCE)} an {TextHelper.evilRole}'s {Keywords.ADDRESS.toString()}."),
+            $"I have a 50% chance of picking an {TextHelper.evilRole} as my {Keywords.TARGET.toString()}."),
         (DescriptionType.LYING_OR_TAINTED,
             $"{TextHelper.whenIAmLyingOrTainted}, I do not change my {Keywords.ALIGNMENT.toString()}.")
     ];
@@ -65,18 +65,7 @@ public class ConspiracyTheorist : UnexpectedGuestsRoleData
 
     public override string generateInfoString(CaseSnapshot _snap)
     {
-        var list = _snap.board.getRolesInPlay().Values.Where(r => r.getAddress() != address).ToList();
-        list = random.Next(0, 100) >= _defaultChance ? list.Where(r => r.getVisualAlignment() == Alignments.EVIL).ToList() : list.Where(r => r.getVisualAlignment() == Alignments.GOOD).ToList();
-        var data = list.getRandomElementFromList(random);
-        if (data.getVisualAlignment() != Alignments.EVIL && !tainted && !lying)
-        {
-            alignment = Alignments.EVIL;
-            has_triggered = true;
-            if (!is_true_self)
-                true_self.value.setAlignment(Alignments.EVIL);
-        }
-        target_address = data.getAddress();
-        return checkTranslationWithData(getEnglishInfo, data.getAddress());
+        return checkTranslationWithData(getEnglishInfo, target_address);
     }
     
     public override bool has_hover_focus => target_address != -1;
@@ -90,6 +79,25 @@ public class ConspiracyTheorist : UnexpectedGuestsRoleData
     
     private string loc_good_truth_key => $"{role} [good]";
     private string loc_evil_truth_key => $"{role} [evil]";
+
+    protected override Dictionary<Vector2Int, Maybe<Either<RoleData, LocationData>>> onRoundStartAction(
+        Dictionary<Vector2Int, Maybe<Either<RoleData, LocationData>>> _board,
+        CaseActionPayload _payload,
+        List<RoleData> _suspects)
+    {
+        var list = _board.getRolesInPlay().Values.Where(r => r.getAddress() != address).ToList();
+        list = random.Next(0, 100) >= _defaultChance ? list.Where(r => r.getVisualAlignment() == Alignments.EVIL).ToList() : list.Where(r => r.getVisualAlignment() == Alignments.GOOD).ToList();
+        var data = list.getRandomElementFromList(random);
+        if (data.getVisualAlignment() != Alignments.EVIL && !tainted && !lying)
+        {
+            alignment = Alignments.EVIL;
+            has_triggered = true;
+            if (!is_true_self)
+                true_self.value.setAlignment(Alignments.EVIL);
+        }
+        target_address = data.getAddress();
+        return _board;
+    }
 }
 
 public class ConspiracyTheoristRoleFactory : IRoleDataFactory

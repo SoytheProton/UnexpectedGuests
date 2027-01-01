@@ -63,8 +63,6 @@ public class Elder : UnexpectedGuestsRoleData, IAmClockRole
     public override bool hasInfo => true;
     public override string generateInfoString(CaseSnapshot _snap) => checkTranslation(getInfo);
     private string getInfo() => "What was that sonnyboy?!";
-
-    public override string getTruthString() => (investigated_at != -1 ? $"{TextHelper.blockedOneLocalised(investigated_at)}" + "\n" : "") + base.getTruthString();
     
     protected override Dictionary<Vector2Int, Maybe<Either<RoleData, LocationData>>> onInvestigationAction(
         Dictionary<Vector2Int, Maybe<Either<RoleData, LocationData>>> _board,

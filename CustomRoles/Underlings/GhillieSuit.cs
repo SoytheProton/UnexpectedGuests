@@ -26,7 +26,6 @@ public class GhillieSuit : UnexpectedGuestsRoleData, IModifyRatioRole
     
     private bool _hasAlteredRatio;
     
-    
     public override Roles role => roleValue;
     public static Roles roleValue;
     public static ID ID { get; } = new("UnexpectedGuests", nameof(GhillieSuit));
@@ -34,7 +33,7 @@ public class GhillieSuit : UnexpectedGuestsRoleData, IModifyRatioRole
     protected override Alignments getStartingAlignment() => Alignments.EVIL;
     protected override RoleClassifications getStartingClassification() => RoleClassifications.UNDERLING;
     
-    public override string english_description => $"I appear as an {RoleClassifications.INNOCENT.toString()} in the ratio. {TextHelper.iLieAndPretendSuspected}.";
+    public override string english_description => $"I appear as an {RoleClassifications.INNOCENT.toString()} in the ratio. {TextHelper.iLieAndPretendSuspected}. A random number of extra {TextHelper.underlings} are {Keywords.SUSPECTED.toString()} when I am {Keywords.SUSPECTED.toString()}.";
     
     public override List<(DescriptionType, string)> english_extra_descriptions =>
     [       
@@ -43,7 +42,7 @@ public class GhillieSuit : UnexpectedGuestsRoleData, IModifyRatioRole
     
     protected override DisguiseCharacteristics generateDisguiseCharacteristics(Case _case_ref) => CaseHelper.getGoodDisguise(DisguiseTarget.SUSPECTED);
     
-    public override RoleGenerationConstraints getGenerationConstraints() => new(new ClassificationRatioGC(RoleClassifications.UNDERLING, 2));
+    public override RoleGenerationConstraints getGenerationConstraints() => new([new ClassificationRatioGC(RoleClassifications.UNDERLING, 3), new SuspectRequireRoleGC(RoleClassifications.UNDERLING, random.Next(0, 3))]);
     
     public bool HasModifiedRatio { get => _hasAlteredRatio; set => _hasAlteredRatio = value; }
     
